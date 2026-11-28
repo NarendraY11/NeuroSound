@@ -3,3 +3,7 @@ Static, Android-first Web Audio prototype. Serve directory on HTTPS or localhost
 
 ## v0.1.1 source recovery
 The three largest files were reconstructed from the v0.1 implementation because Vercel source retrieval truncated them. This is not a byte-identical snapshot. The five smaller files were recovered from the deployed source; the service worker cache version is updated. Verify via Android Chrome before production promotion. Run locally: python -m http.server 8000. No dependencies or credentials required.
+
+
+## v0.2 — UX redesign
+See UX-RESEARCH.md. Beginner-first listening and separate advanced workspace. Device testing pending.
