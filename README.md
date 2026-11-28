@@ -11,3 +11,7 @@ See UX-RESEARCH.md. Beginner-first listening and separate advanced workspace. De
 
 ## v0.3 Companion release
 See COMPETITOR-RESEARCH.md. Optional onboarding, Lumi mascot, local goal preference, favourites, recents, adjustable timer, listening activity, feedback and saved studio mixes. Physical Android tests pending.
+
+
+## v0.4 Signature sounds
+See AUDIO-CREDITS.md. Remote recording playback and validated offline cache, stereo presets, precision tones, noise layers and continuous AudioWorklet. Device tests pending.
