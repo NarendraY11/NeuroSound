@@ -23,3 +23,7 @@ See PLAYER-UX.md. Original media transport controls for recordings and local fil
 
 ## v0.5 Ambient scenes
 Original sound-matched SVG motion, optional immersion and reduced-motion support. See AMBIENT-SCENES.md.
+
+
+## v0.6 RC
+See RELEASE-GATES.md. Candidate only, production remains v0.5 until verified.
