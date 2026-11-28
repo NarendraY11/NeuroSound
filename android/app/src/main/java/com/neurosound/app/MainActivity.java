@@ -46,12 +46,12 @@ public final class MainActivity extends Activity {
         beethoven=button(content,"Beethoven · Moonlight (WAV)",v->consent(Uri.parse("https://upload.wikimedia.org/wikipedia/commons/9/97/Beethoven_Sonate_n14_1er_mvt.wav"),"Beethoven · Moonlight Sonata"));
         toggle=button(content,"Play / pause",v->{if(controller!=null){if(controller.isPlaying())controller.pause();else if(controller.getMediaItemCount()>0)resumeWithConsent();}});
         stop=button(content,"Stop",v->{if(controller!=null){controller.stop();controller.clearMediaItems();}});
-        TextView note=new TextView(this);note.setTextColor(0xffb0beb1);note.setText("Development prototype. Start with low device volume. Stop if uncomfortable. Remote recordings are credited in AUDIO-CREDITS.md and their source pages. Background behavior needs physical-device testing.");content.addView(note);
+        TextView note=new TextView(this);note.setTextColor(0xffb0beb1);note.setText("Development prototype. Start with low device volume. Stop if uncomfortable. Mozart recording: Alton and friend, CC BY-SA 3.0, 2005, OGG lossy. Beethoven recording: Dorian Pâquet, CC BY-SA 4.0, 2016, original WAV. Source links below. Background behavior needs physical-device testing.");content.addView(note);
         button(content,"Mozart recording licence · CC BY-SA 3.0",v->open("https://commons.wikimedia.org/wiki/File:Mozart_K448.ogg"));
         button(content,"Beethoven recording licence · CC BY-SA 4.0",v->open("https://commons.wikimedia.org/wiki/File:Beethoven_Sonate_n14_1er_mvt.wav"));
         setContentView(sc); enabled(false);
         future=new MediaController.Builder(this,new SessionToken(this,new ComponentName(this,PlaybackService.class))).buildAsync();
-        future.addListener(()->{if(released)return;try{controller=future.get();controller.addListener(listener);enabled(true);update();}catch(Exception e){status.setText("Audio service connection failed.");}},getMainExecutor());
+        future.addListener(()->{if(released)return;try{controller=future.get();controller.addListener(listener);enabled(true);update();}catch(Exception e){status.setText("Audio service connection failed.");}},this::runOnUiThread);
     }
     private Button button(LinearLayout parent,String title,View.OnClickListener handler){Button b=new Button(this);b.setText(title);b.setAllCaps(false);b.setOnClickListener(handler);parent.addView(b,new LinearLayout.LayoutParams(-1,-2));return b;}
     private void enabled(boolean yes){choose.setEnabled(yes);mozart.setEnabled(yes);beethoven.setEnabled(yes);toggle.setEnabled(yes);stop.setEnabled(yes);}
