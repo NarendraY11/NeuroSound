@@ -43,6 +43,7 @@ $('sceneClose').onclick=close;dialog.addEventListener('close',()=>{immersion=nul
 $('scenePlayback').onclick=()=>{if(!immersion)return;if(immersion==='generated'){$('playerToggle').click();if(!states.generated.playing)close()}else{const a=$(immersion);if(a.paused)a.play().catch(()=>close());else a.pause();}};
 $('sceneStop').onclick=()=>{const id=immersion;close();if(id==='generated'){if(states.generated.playing)$('playerToggle').click()}else if(id==='recordAudio')$('recordStop').click();else if(id==='music'){$('music').pause();try{$('music').currentTime=0}catch{}}};
 document.addEventListener('visibilitychange',()=>{Object.keys(states).forEach(refresh);if(document.hidden)close()});if(reduced.addEventListener)reduced.addEventListener('change',()=>Object.keys(states).forEach(refresh));
+document.querySelectorAll('[data-thumbnail]').forEach((host,i)=>{host.innerHTML=artwork(host.dataset.thumbnail,'thumb'+i);host.dataset.motion='false';host.classList.add('scene-thumbnail')});
 window.NeuroScenes={generated(st){states.generated=st;refresh('generated')},localFile(name){$('localScene').hidden=false;$('localSceneTools').hidden=false;states.music.title=name;states.music.scene=classify(name);refresh('music')},close};
 if($('music').getAttribute('src'))window.NeuroScenes.localFile($('music').dataset.filename||'Local audio');Object.keys(states).forEach(refresh);
 })();
