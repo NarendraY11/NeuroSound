@@ -7,3 +7,7 @@ The three largest files were reconstructed from the v0.1 implementation because 
 
 ## v0.2 — UX redesign
 See UX-RESEARCH.md. Beginner-first listening and separate advanced workspace. Device testing pending.
+
+
+## v0.3 Companion release
+See COMPETITOR-RESEARCH.md. Optional onboarding, Lumi mascot, local goal preference, favourites, recents, adjustable timer, listening activity, feedback and saved studio mixes. Physical Android tests pending.
