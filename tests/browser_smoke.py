@@ -65,6 +65,25 @@ with sync_playwright() as p:
     expect(page.locator('#exploreList [data-listen=tone528]')).to_be_hidden()
     page.locator('[data-filter=Precision]').click()
     expect(page.locator('#exploreList [data-listen=tone528]')).to_be_visible()
+    page.locator('nav button[data-go=studio]').click()
+    page.locator('#builderSave').click()
+    expect(page.locator('#builderStatus')).to_have_text('Mix saved on this device.')
+    page.locator('[data-builder-kind=brown]').uncheck()
+    page.locator('#builderLoad').click()
+    expect(page.locator('[data-builder-kind=brown]')).to_be_checked()
+    # Real browser audio decode with a controlled WAV fixture substituted for a nature source.
+    import base64
+    encoded=base64.b64encode(fixture()).decode()
+    page.evaluate("""async (data) => {
+        recMap.rain.type='wav';
+        const bytes=Uint8Array.from(atob(data), c=>c.charCodeAt(0));
+        await (await cacheForRecords()).put(recMap.rain.url,new Response(bytes,{headers:{'Content-Type':'audio/wav'}}));
+    }""",encoded)
+    page.locator('nav button[data-go=home]').click()
+    page.locator('#home [data-listen=rainstudy]').click()
+    expect(page.locator('#playerStatus')).to_have_text('Listening',timeout=15000)
+    assert page.evaluate("active.aux.length >= 4 && active.nodes.length >= 4")
+    page.locator('#playerToggle').click()
     assert not errors, errors
     browser.close()
 server.shutdown()
