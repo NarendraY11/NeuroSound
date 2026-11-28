@@ -1,0 +1,5 @@
+# Native Android development prototype
+Independent Java Media3 client: foreground MediaSessionService, ExoPlayer audio focus and becoming-noisy handling, system media controls, explicit playback, low initial digital volume, two existing remote classical sources and local document picker. No account, advertising or microphone. Native DSP, journeys, offline media storage and full PWA feature parity are not implemented. This is not a production app. Compile SDK/target 35 chosen for a pinned prototype toolchain; verify current Play policies before release.
+Build: JDK 17, Gradle 8.11.1, Android SDK 35, gradle -p android :app:assembleDebug.
+Physical acceptance: lock screen 30 min, switch apps, incoming call, disconnect wired/Bluetooth headphones, reconnect, notification pause/stop, app swipe-away, battery saver, reboot/no autoplay, local file access after restart. Verify measured levels and recording licensing. Do not sign or publish until passed.
+Official references: https://developer.android.com/media/media3/session/background-playback and https://developer.android.com/media/optimize/audio-focus
