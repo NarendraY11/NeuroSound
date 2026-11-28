@@ -15,3 +15,7 @@ See COMPETITOR-RESEARCH.md. Optional onboarding, Lumi mascot, local goal prefere
 
 ## v0.4 Signature sounds
 See AUDIO-CREDITS.md. Remote recording playback and validated offline cache, stereo presets, precision tones, noise layers and continuous AudioWorklet. Device tests pending.
+
+
+## v0.4.1 Custom audio player
+See PLAYER-UX.md. Original media transport controls for recordings and local files, no new dependencies.
