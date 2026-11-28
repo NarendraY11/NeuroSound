@@ -75,7 +75,7 @@ with sync_playwright() as p:
     import base64
     encoded=base64.b64encode(fixture()).decode()
     page.evaluate("""async (data) => {
-        recMap.rain.type='wav';
+        recMap.rain.type='wav'; recMap.rain.bytes=0; recMap.rain.sha1=null;
         const bytes=Uint8Array.from(atob(data), c=>c.charCodeAt(0));
         await (await cacheForRecords()).put(recMap.rain.url,new Response(bytes,{headers:{'Content-Type':'audio/wav'}}));
     }""",encoded)
