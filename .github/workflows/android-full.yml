@@ -1,0 +1,77 @@
+name: Full NeuroSound Android APK
+on:
+  pull_request:
+    paths:
+      - 'android/**'
+      - '.github/workflows/android-full.yml'
+      - 'scripts/bundle-android.mjs'
+      - 'build-hosted.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node build-hosted.mjs
+      - run: node scripts/bundle-android.mjs
+      - run: node --check android/app/src/main/assets/www/app.js
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - uses: android-actions/setup-android@v4.0.3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: javac -d /tmp/ns-pcm android/app/src/main/java/com/neurosound/app/GeneratedPcm.java android/tests/GeneratedPcmTest.java && java -cp /tmp/ns-pcm com.neurosound.app.GeneratedPcmTest
+      - run: gradle -p android :app:assembleDebug :app:assembleDebugAndroidTest
+      - run: python android/tests/verify_apk.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neurosound-full-android
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+  emulator:
+    needs: assemble
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node build-hosted.mjs && node scripts/bundle-android.mjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - uses: android-actions/setup-android@v4.0.3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: gradle -p android :app:connectedDebugAndroidTest
