@@ -31,7 +31,7 @@ for url in urls[1:]: assert 'href="/'+url.removeprefix(origin+"/")+'"' in home,u
 class CleanHandler(SimpleHTTPRequestHandler):
     def translate_path(self,path):
         p=super().translate_path(path)
-        if not pathlib.Path(p).exists() and pathlib.Path(p+".html").is_file(): return p+".html"
+        if pathlib.Path(p+".html").is_file(): return p+".html"
         return p
 server=ThreadingHTTPServer(("127.0.0.1",0),partial(CleanHandler,directory=str(root.resolve())))
 threading.Thread(target=server.serve_forever,daemon=True).start()
