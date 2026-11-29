@@ -1,6 +1,15 @@
 {
   "headers": [
     {
+      "source": "/google0f84d5571ae49af4.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
       "source": "/audio/:file*",
       "headers": [
         {
@@ -42,6 +51,108 @@
   ],
   "buildCommand": "node build-hosted.mjs",
   "outputDirectory": "public-release",
-  "cleanUrls": true,
-  "trailingSlash": false
+  "cleanUrls": false,
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/binaural-beat-generator",
+      "destination": "/binaural-beat-generator.html"
+    },
+    {
+      "source": "/frequency-generator",
+      "destination": "/frequency-generator.html"
+    },
+    {
+      "source": "/brown-noise",
+      "destination": "/brown-noise.html"
+    },
+    {
+      "source": "/pink-noise",
+      "destination": "/pink-noise.html"
+    },
+    {
+      "source": "/white-noise",
+      "destination": "/white-noise.html"
+    },
+    {
+      "source": "/stereo-test",
+      "destination": "/stereo-test.html"
+    },
+    {
+      "source": "/frequencies/10-hz-binaural",
+      "destination": "/frequencies/10-hz-binaural.html"
+    },
+    {
+      "source": "/frequencies/40-hz-binaural",
+      "destination": "/frequencies/40-hz-binaural.html"
+    },
+    {
+      "source": "/frequencies/432-hz",
+      "destination": "/frequencies/432-hz.html"
+    },
+    {
+      "source": "/frequencies/528-hz",
+      "destination": "/frequencies/528-hz.html"
+    },
+    {
+      "source": "/music/mozart-k448",
+      "destination": "/music/mozart-k448.html"
+    },
+    {
+      "source": "/music/moonlight-sonata",
+      "destination": "/music/moonlight-sonata.html"
+    },
+    {
+      "source": "/sounds/rain",
+      "destination": "/sounds/rain.html"
+    },
+    {
+      "source": "/sounds/nature",
+      "destination": "/sounds/nature.html"
+    },
+    {
+      "source": "/focus",
+      "destination": "/focus.html"
+    },
+    {
+      "source": "/sound-mixer",
+      "destination": "/sound-mixer.html"
+    },
+    {
+      "source": "/pomodoro-timer",
+      "destination": "/pomodoro-timer.html"
+    },
+    {
+      "source": "/memory-test",
+      "destination": "/memory-test.html"
+    },
+    {
+      "source": "/reaction-time-test",
+      "destination": "/reaction-time-test.html"
+    },
+    {
+      "source": "/science",
+      "destination": "/science.html"
+    },
+    {
+      "source": "/science/mozart-effect",
+      "destination": "/science/mozart-effect.html"
+    },
+    {
+      "source": "/science/binaural-beats",
+      "destination": "/science/binaural-beats.html"
+    },
+    {
+      "source": "/science/noise-colors",
+      "destination": "/science/noise-colors.html"
+    },
+    {
+      "source": "/hi/brown-noise",
+      "destination": "/hi/brown-noise.html"
+    },
+    {
+      "source": "/hi/focus",
+      "destination": "/hi/focus.html"
+    }
+  ]
 }
