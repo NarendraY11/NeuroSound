@@ -24,6 +24,7 @@ jobs:
       - run: npm install --no-save --no-package-lock axe-core@4.10.3
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: python tests/hosted_smoke.py
+      - run: python tests/discovery_smoke.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
