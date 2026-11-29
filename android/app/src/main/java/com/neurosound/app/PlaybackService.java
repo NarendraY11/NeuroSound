@@ -17,6 +17,7 @@ public final class PlaybackService extends MediaSessionService {
         AudioAttributes attrs = new AudioAttributes.Builder()
             .setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build();
         ExoPlayer player = new ExoPlayer.Builder(this)
+            .setMediaSourceFactory(new androidx.media3.exoplayer.source.DefaultMediaSourceFactory(new androidx.media3.datasource.DefaultDataSource.Factory(this, GeneratedSource.Router::new)))
             .setAudioAttributes(attrs, true).setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL).build();
         player.setVolume(0.1f);
