@@ -1,0 +1,25 @@
+'use strict';
+(function(){
+const $=id=>document.getElementById(id);
+const textPairs=[
+ ['#home .welcome .eyebrow','YOUR SOUND SPACE','आपकी ध्वनि की जगह'],
+ ['#home .welcome p:last-child','Choose a moment. We’ll find a sound for it.','अपना लक्ष्य चुनें और सुनना शुरू करें।'],
+ ['nav [data-go=home] small','Home','होम'],['nav [data-go=explore] small','Explore','खोजें'],['nav [data-go=studio] small','Studio','स्टूडियो'],['nav [data-go=more] small','You','आप'],
+ ['#heroPlay','Start listening','सुनना शुरू करें'],['#studio h1','Make a little space.','अपने लिए थोड़ा समय।'],['#studio > p:not(.eyebrow)','Build a simple noise mix or set a focus or wind-down timer. No technical settings required.','अपनी पसंद की ध्वनि मिलाएँ या ध्यान और आराम के लिए टाइमर लगाएँ।'],
+ ['#library h1','Listen closely.','ध्यान से सुनें।'],['#more h1','Make it yours.','इसे अपना बनाएँ।']
+];
+const onHindi=[['लूमी से मिलें।','NeuroSound ध्यान लगाने, आराम करने और सोने की तैयारी के लिए ध्वनियाँ देता है।'],['आप यहाँ क्यों आए हैं?','अपना लक्ष्य चुनें। इसे कभी भी बदल सकते हैं।'],['अपनी गति से सुनें।','ध्वनि चुनें, कम वॉल्यूम से शुरू करें। स्टूडियो में ध्वनियाँ मिलाएँ और टाइमर लगाएँ। कोई ध्वनि अपने आप नहीं बजती। यह चिकित्सा उपचार नहीं है।']];
+function setText(el,value){if(!el)return;const node=[...el.childNodes].reverse().find(n=>n.nodeType===3&&n.textContent.trim());if(node)node.textContent=value;else if(!el.children.length)el.textContent=value}
+function translate(){const hi=prefs.language==='hi';for(const [selector,en,hin] of textPairs){const el=document.querySelector(selector);if(el){setText(el,hi?hin:en);if(hi)el.lang='hi';else el.removeAttribute('lang')}}const title=document.querySelector('#home .welcome h1');if(title){title.innerHTML=hi?'आप कैसा<br><em>महसूस करना चाहते हैं?</em>':'How do you want<br><em>to feel?</em>';if(hi)title.lang='hi';else title.removeAttribute('lang')}
+for(const [k,en,hin] of [['focus','Focus','ध्यान'],['relax','Calm','शांति'],['sleep','Wind down','आराम'],['explore','Explore','खोजें']]){const el=document.querySelector('[data-intent="'+k+'"]');if(el)setText(el,hi?hin:en)}
+if($('onboard').open){const pair=hi?onHindi[onPage]:[screens[onPage].title,screens[onPage].text];$('onTitle').textContent=pair[0];$('onText').textContent=pair[1];$('onNext').textContent=hi?(onPage===2?'सुनना शुरू करें →':'आगे बढ़ें →'):(onPage===2?'Explore my sounds →':'Continue →');}}
+function sync(){$('hindiGuide').checked=prefs.language==='hi';$('personalize').checked=prefs.personalize!==false;translate()}
+$('hindiGuide').onchange=()=>{prefs.language=$('hindiGuide').checked?'hi':'en';persist();translate()};
+$('personalize').onchange=()=>{prefs.personalize=$('personalize').checked;persist();updateHome()};
+function observed(){if(active)return currentPreset||'custom generated';if(!$('recordAudio').paused)return $('recordTitle').textContent;if(!$('music').paused)return 'Local audio';return 'No active NeuroSound audio'}
+function median(xs){const v=xs.slice().sort((a,b)=>a-b),m=Math.floor(v.length/2);return v.length?(v.length%2?v[m]:(v[m-1]+v[m])/2):null}
+function summarize(){const rows=read().filter(x=>x.type==='Reaction batch'&&Array.isArray(x.trials)&&x.trials.length>=3&&x.conditionStable===true),groups=new Map();for(const row of rows){const k=row.condition+' / '+row.observed;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(median(row.trials))}const el=$('batchSummary');el.replaceChildren();if(!groups.size){el.textContent='No valid repeated-trial sessions yet.';return}for(const [k,values] of groups){el.append(make('p',k+' · '+values.length+' sessions · median '+Math.round(median(values))+' ms'))}el.append(make('p','Compare repeated sessions, not a single result. Device latency and practice can affect scores.'))}
+$('cancelExperiment').onclick=()=>{if(testing)finish('Interrupted','Invalid — cancelled')};
+$('batchReaction').onclick=()=>{if(!begin())return;let i=0,early=0,trials=[],first=observed(),stable=true,generation=0;function next(){if(!testing)return;stable=stable&&observed()===first;if(i>=5){const med=median(trials);finish('Reaction batch',trials.length>=3?Math.round(med)+' ms median · '+trials.length+'/5 valid · '+early+' invalid':'Insufficient valid trials',{trials,early,observed:first,conditionStable:stable});return}i++;let at=null,done=false,token=++generation;const box=$('testArea'),button=make('button','Wait for GO…');button.className='wide';box.replaceChildren(make('p','Trial '+i+' of 5'),button);const complete=valid=>{if(done||!testing||token!==generation)return;done=true;stable=stable&&observed()===first;if(valid)trials.push(Math.round(performance.now()-at));else early++;button.disabled=true;button.textContent=valid?'Recorded':'Invalid trial';later(next,700)};button.onclick=()=>complete(at!==null);later(()=>{if(!testing||done||token!==generation)return;at=performance.now();button.textContent='GO! Tap now';button.className='primary wide';later(()=>complete(false),3500)},1300+Math.random()*2000)}next()};
+window.NeuroQuality={translate,sync,summarize};sync();summarize();
+})();
