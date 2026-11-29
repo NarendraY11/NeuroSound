@@ -22,6 +22,7 @@ jobs:
           packages: platform-tools
           log-accepted-android-sdk-licenses: false
       - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: javac -d /tmp/ns-pcm android/app/src/main/java/com/neurosound/app/GeneratedPcm.java android/tests/GeneratedPcmTest.java && java -cp /tmp/ns-pcm com.neurosound.app.GeneratedPcmTest
       - run: gradle -p android :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
