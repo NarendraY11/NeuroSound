@@ -27,7 +27,7 @@ public final class MainActivity extends Activity {
     private MediaController controller;
     private ListenableFuture<MediaController> future;
     private TextView status;
-    private Button toggle, stop, choose, mozart, beethoven;
+    private Button toggle, stop, choose, mozart, beethoven, alpha, tone, white;
     private boolean released;
     private final Player.Listener listener = new Player.Listener() {
         @Override public void onEvents(Player player, Player.Events events) { update(); }
@@ -44,6 +44,9 @@ public final class MainActivity extends Activity {
         choose=button(content,"Choose local audio",v->pick()); 
         mozart=button(content,"Mozart · K.448 (OGG)",v->consent(Uri.parse("https://upload.wikimedia.org/wikipedia/commons/e/ec/Mozart_K448.ogg"),"Mozart · K.448"));
         beethoven=button(content,"Beethoven · Moonlight (WAV)",v->consent(Uri.parse("https://upload.wikimedia.org/wikipedia/commons/9/97/Beethoven_Sonate_n14_1er_mvt.wav"),"Beethoven · Moonlight Sonata"));
+        alpha=button(content,"10 Hz binaural · 5 min",v->consent(Uri.parse("neuro://alpha"),"Alpha · 200 / 210 Hz"));
+        tone=button(content,"432 Hz pure tone · 5 min",v->consent(Uri.parse("neuro://tone"),"432 Hz pure tone"));
+        white=button(content,"White noise · 5 min",v->consent(Uri.parse("neuro://white"),"White noise"));
         toggle=button(content,"Play / pause",v->{if(controller!=null){if(controller.isPlaying())controller.pause();else if(controller.getMediaItemCount()>0)resumeWithConsent();}});
         stop=button(content,"Stop",v->{if(controller!=null){controller.stop();controller.clearMediaItems();}});
         TextView note=new TextView(this);note.setTextColor(0xffb0beb1);note.setText("Development prototype. Start with low device volume. Stop if uncomfortable. Mozart recording: Alton and friend, CC BY-SA 3.0, 2005, OGG lossy. Beethoven recording: Dorian Pâquet, CC BY-SA 4.0, 2016, original WAV. Source links below. Background behavior needs physical-device testing.");content.addView(note);
@@ -54,11 +57,11 @@ public final class MainActivity extends Activity {
         future.addListener(()->{if(released)return;try{controller=future.get();controller.addListener(listener);enabled(true);update();}catch(Exception e){status.setText("Audio service connection failed.");}},this::runOnUiThread);
     }
     private Button button(LinearLayout parent,String title,View.OnClickListener handler){Button b=new Button(this);b.setText(title);b.setAllCaps(false);b.setOnClickListener(handler);parent.addView(b,new LinearLayout.LayoutParams(-1,-2));return b;}
-    private void enabled(boolean yes){choose.setEnabled(yes);mozart.setEnabled(yes);beethoven.setEnabled(yes);toggle.setEnabled(yes);stop.setEnabled(yes);}
+    private void enabled(boolean yes){choose.setEnabled(yes);mozart.setEnabled(yes);beethoven.setEnabled(yes);toggle.setEnabled(yes);stop.setEnabled(yes);alpha.setEnabled(yes);tone.setEnabled(yes);white.setEnabled(yes);}
     private void update(){if(controller==null)return;boolean has=controller.getMediaItemCount()>0;CharSequence name=controller.getMediaMetadata().title;status.setText(has?(name==null?"Local audio":name)+" · "+(controller.isPlaying()?"Playing":controller.getPlaybackState()==Player.STATE_BUFFERING?"Loading":"Paused"):"Choose a recording.");toggle.setText(controller.isPlaying()?"Pause":"Play");toggle.setEnabled(has);stop.setEnabled(has);}
     private void pick(){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("audio/*");i.addCategory(Intent.CATEGORY_OPENABLE);i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);startActivityForResult(i,PICK);}
     @Override protected void onActivityResult(int req,int result,Intent data){super.onActivityResult(req,result,data);if(req==PICK&&result==RESULT_OK&&data!=null&&data.getData()!=null){Uri u=data.getData();try{getContentResolver().takePersistableUriPermission(u,Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(SecurityException e){status.setText("Could not keep access to this file.");return;}consent(u,"Local recording");}}
-    private void consent(Uri uri,String title){new AlertDialog.Builder(this).setTitle("Start gently").setMessage("Set your device volume low. Stop if you feel discomfort, ringing or dizziness.").setNegativeButton("Not now",null).setPositiveButton("Play",(d,w)->{if(controller==null)return;controller.setVolume(0.1f);controller.setMediaItem(new MediaItem.Builder().setUri(uri).setMediaMetadata(new MediaMetadata.Builder().setTitle(title).setArtist("NeuroSound").build()).build());controller.prepare();controller.play();}).show();}
+    private void consent(Uri uri,String title){new AlertDialog.Builder(this).setTitle("Start gently").setMessage("Set your device volume low. For binaural beats, use stereo headphones only if comfortable. Stop if you feel discomfort, ringing or dizziness. No medical benefit is guaranteed.").setNegativeButton("Not now",null).setPositiveButton("Play",(d,w)->{if(controller==null)return;controller.setVolume(0.1f);controller.setMediaItem(new MediaItem.Builder().setUri(uri).setMimeType("neuro".equals(uri.getScheme())?"audio/wav":null).setMediaMetadata(new MediaMetadata.Builder().setTitle(title).setArtist("NeuroSound").build()).build());controller.prepare();controller.play();}).show();}
     private void resumeWithConsent(){new AlertDialog.Builder(this).setTitle("Resume gently").setMessage("Keep the device volume low.").setNegativeButton("Cancel",null).setPositiveButton("Resume",(d,w)->{if(controller!=null){if(controller.getPlaybackState()==Player.STATE_ENDED)controller.seekToDefaultPosition();controller.play();}}).show();}
     private void open(String u){startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(u)));}
     @Override protected void onDestroy(){released=true;if(controller!=null)controller.removeListener(listener);if(future!=null)MediaController.releaseFuture(future);super.onDestroy();}
