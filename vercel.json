@@ -41,5 +41,7 @@
     }
   ],
   "buildCommand": "node build-hosted.mjs",
-  "outputDirectory": "public-release"
+  "outputDirectory": "public-release",
+  "cleanUrls": true,
+  "trailingSlash": false
 }
