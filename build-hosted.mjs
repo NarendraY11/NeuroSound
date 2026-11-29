@@ -7,6 +7,8 @@ for(const name of shell)await copyFile(name,resolve(dir,name));
 const src=await readFile('app.js','utf8'),match=src.match(/const RECORDINGS=(\[[^\n]+\]);/);if(!match)throw Error('catalogue missing');
 const records=JSON.parse(match[1]);
 for(const r of records){
+ if(r.commonsFile&&!r.sha1){const q=new URL('https://commons.wikimedia.org/w/api.php');for(const [k,v] of Object.entries({action:'query',titles:'File:'+r.commonsFile,prop:'imageinfo',iiprop:'url|size|sha1|timestamp',iilimit:'1',format:'json',formatversion:'2'}))q.searchParams.set(k,v);const resp=await fetch(q,{signal:AbortSignal.timeout(30000),headers:{'User-Agent':'NeuroSound/0.9 (https://github.com/NarendraY11/NeuroSound)'}});if(!resp.ok)throw Error('Commons metadata '+resp.status);const data=await resp.json(),info=data.query?.pages?.[0]?.imageinfo?.[0];if(!info||info.timestamp.slice(0,16)!==r.commonsTime.slice(0,16))throw Error('Unexpected Commons revision '+r.id);let sha=info.sha1;if(!/^[a-f0-9]{40}$/i.test(sha)){let n=0n;for(const c of sha.toLowerCase())n=n*36n+BigInt(parseInt(c,36));sha=n.toString(16).padStart(40,'0')}r.sha1=sha;r.bytes=info.size;r.url=info.url;}
+
  if(!/^[a-z0-9-]+$/.test(r.id)||!['ogg','wav'].includes(r.type)||!r.bytes||!r.sha1)throw Error('Unverified recording '+r.id);
  const url=new URL(r.url);if(url.protocol!=='https:'||!['upload.wikimedia.org','raw.githubusercontent.com'].includes(url.hostname))throw Error('Unexpected source');
  const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(90000),headers:{'User-Agent':'NeuroSound/0.9 (https://github.com/NarendraY11/NeuroSound)'}});
