@@ -58,8 +58,8 @@ with sync_playwright() as p:
         }
         return result;
     }""")
-    assert len(results)==8,results
-    expected={"mozart":354,"beethoven":390.592,"rain":124.578,"stream":145.529,"birds":129.805,"wind":14.840,"guitar":167,"flute":146}
+    assert len(results)==10,results
+    expected={"mozart":354,"beethoven":390.592,"rain":124.578,"stream":145.529,"birds":129.805,"wind":14.840,"guitar":167,"flute":146,"bachprelude":163,"bachfugue":116}
     for r in json.loads((root/"audio/manifest.json").read_text()):
         path=root/r["url"].lstrip("/")
         data=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(path)]))
@@ -69,7 +69,7 @@ with sync_playwright() as p:
         assert abs(duration-expected[r["id"]])<2, (r["id"],duration,expected[r["id"]])
         observed=dict(results)[r["id"]]
         assert abs(duration-observed)<2, (r["id"],duration,observed)
-    print("All eight browser durations match ffprobe and source catalogue within 2 seconds")
+    print("All ten browser durations match ffprobe and source catalogue within 2 seconds")
     page.locator('nav button[data-go=home]').click()
     page.locator('#home [data-listen=rainstudy]').click()
     if page.locator('#safetyDialog').is_visible(): page.locator('#confirmListen').click()
@@ -95,6 +95,7 @@ with sync_playwright() as p:
         reports[name]=result
     pathlib.Path("accessibility-report.json").write_text(json.dumps(reports,indent=2))
     print("ACCESSIBILITY FINDINGS",json.dumps({k:[(v["id"],v["impact"],len(v["nodes"])) for v in vs] for k,vs in reports.items()}))
+    assert not any(reports.values()), reports
     print("HOSTED RECORDINGS",json.dumps(results))
     print("Hosted audio, actual rain mix, muted video and reduced motion passed")
     browser.close()
