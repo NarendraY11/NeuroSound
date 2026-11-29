@@ -1,7 +1,7 @@
 import {readFile,writeFile,mkdir,copyFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
-const dir=resolve('public-release'),shell=['index.html','app.js','style.css','sw.js','manifest.webmanifest','icon.svg','lumi.svg','lumi-sleep.svg','lumi-focus.svg','noise-worklet.js','media-player.js','ambient-scenes.js','playback-shell.js','journey-tools.js','excellence-core.js'];
+const dir=resolve('public-release'),shell=['index.html','app.js','style.css','sw.js','manifest.webmanifest','icon.svg','lumi.svg','lumi-sleep.svg','lumi-focus.svg','noise-worklet.js','media-player.js','ambient-scenes.js','playback-shell.js','journey-tools.js','excellence-core.js','quality-tools.js'];
 await mkdir(dir,{recursive:true});await mkdir(resolve(dir,'audio'),{recursive:true});
 for(const name of shell)await copyFile(name,resolve(dir,name));
 const src=await readFile('app.js','utf8'),match=src.match(/const RECORDINGS=(\[[^\n]+\]);/);if(!match)throw Error('catalogue missing');
